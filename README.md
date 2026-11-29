@@ -2,13 +2,15 @@
 
 Godot 3.x addon (`addons/zokogames`) for HTML5 exports of Godot **3.3 to 3.6** (3.5 and 3.6 LTS are the targets). It has the same public API as the Godot 4 addon in `../godot`, one to one, so a project can move between them: same autoload name `ZokoGames`, same method names, same signals. The browser SDK `window.ZokoGames.SDK` is called through the Godot 3 `JavaScript` singleton; in the editor and on desktop a built-in simulator answers. Written in GDScript 1: no `await`, no lambdas, no typed arrays, no `@export`.
 
-Version 1.8.2 (written against the JavaScript SDK `@zoko/sdk` 1.8.1). Changes: [CHANGELOG.md](./CHANGELOG.md).
+Version 1.10.0 (written against the JavaScript SDK `@zoko/sdk` 1.10.0). Changes: [CHANGELOG.md](./CHANGELOG.md).
 Status: run headless in the official Godot 3.6.3 editor on macOS: the addon imports with zero errors and zero warnings (warnings treated as errors), enabling the plugin registers the autoload, every public method and signal behaves as documented in simulator mode, and the HTML5 export contains the bridge. Older 3.x releases and a browser run against the live portal are not verified; if something fails, send the engine version and the exact error to developer support.
 
 ## Versions
 
 | Wrapper | ZokoGames SDK |
 |---|---|
+| 1.10.0 | @zoko/sdk 1.10.0 |
+| 1.9.0 | @zoko/sdk 1.9.0 |
 | 1.8.2 | @zoko/sdk 1.8.1 |
 | 1.8.1 | @zoko/sdk 1.8.0 |
 | 1.8.0 | @zoko/sdk 1.8.0 |
@@ -214,6 +216,7 @@ Every member of the JavaScript SDK is available. Names follow GDScript snake_cas
 | `achievements.list` | `achievements_list(cb)` / `..._async` | Result is an Array of achievement Dictionaries. |
 | `achievements.unlock` | `achievements_unlock(key, cb)` / `..._async` | Result `{"ok": true, "unlocked": bool, "achievement": {...}}` or `{"ok": false, "reason": ...}`; guests and unknown keys resolve `ok: false`. |
 | `achievements.onUnlock` | `achievement_unlocked(achievement)` signal |  |
+| `debug.integrationReport` | Not wrapped in GDScript: the summary prints to the browser console by itself | SDK 1.9.0. Local mode and `?sdk_debug=true` only; the browser console shows the analytics integration check a few seconds after the last call. |
 
 
 ## Cloud save for user:// (IndexedDB mirror)
@@ -286,7 +289,7 @@ Every failure carries a code and a message (`{"code": String, "message": String,
 | `other` | Any other failure; read the message. |
 | `purchaseCancelled` | The player closed the checkout. |
 | `purchaseInProgress` | A purchase is already running. |
-| `purchaseInitFailed` | The checkout could not be opened (for example an unknown item id). |
+| `purchaseInitFailed` | The checkout could not be opened (for example an unknown item id). When the payment may still go through (SDK 1.10.0: checkout closed or timed out before the payment was confirmed, or a coin purchase got no answer), `error.pending` is `true` (absent otherwise): read the inventory again shortly and do not ask the player to buy again. |
 | `rateLimited` | Friends were requested more often than every 250 ms. |
 | `requestInProgress` | A request of the same kind is already running. |
 | `sdkDisabled` | The SDK is disabled where the game is embedded. |
